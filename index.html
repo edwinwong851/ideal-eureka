@@ -250,6 +250,62 @@
     .spark.two { right: 18%; top: 27%; background: var(--coral); animation-delay: -.7s; }
     .spark.three { right: 24%; bottom: 24%; animation-delay: -.35s; transform: scale(.7); }
 
+    .disco-ball,
+    .disco-lights { display: none; }
+
+    .disco-ball {
+      position: absolute;
+      z-index: 1;
+      top: 17%;
+      right: 17%;
+      width: clamp(68px, 9vw, 104px);
+      aspect-ratio: 1;
+      border: 5px solid var(--ink);
+      border-radius: 50%;
+      background:
+        repeating-linear-gradient(0deg, transparent 0 11px, rgba(35, 31, 32, .45) 12px 14px),
+        repeating-linear-gradient(90deg, transparent 0 11px, rgba(35, 31, 32, .4) 12px 14px),
+        repeating-conic-gradient(#fff 0deg 12deg, #8bcaff 12deg 24deg, #d9f2ff 24deg 36deg);
+      box-shadow: 0 0 28px rgba(87, 170, 255, .8), 8px 10px 0 rgba(35, 31, 32, .16);
+      animation: discoDrop .55s cubic-bezier(.2, .8, .2, 1) both, discoSpin 5s linear .55s infinite;
+    }
+
+    .disco-ball::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 100%;
+      width: 4px;
+      height: 70px;
+      background: var(--ink);
+      transform: translateX(-50%);
+    }
+
+    .disco-lights {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      pointer-events: none;
+      opacity: .65;
+      background: conic-gradient(
+        from 0deg at 50% 22%,
+        transparent 0deg 24deg,
+        rgba(255, 107, 87, .2) 28deg 38deg,
+        transparent 44deg 92deg,
+        rgba(87, 170, 255, .22) 98deg 110deg,
+        transparent 118deg 180deg,
+        rgba(255, 216, 77, .24) 186deg 198deg,
+        transparent 205deg 270deg,
+        rgba(194, 123, 255, .2) 278deg 290deg,
+        transparent 298deg 360deg
+      );
+      mix-blend-mode: multiply;
+      animation: lightSweep 4s linear infinite;
+    }
+
+    .disco-active .disco-ball,
+    .disco-active .disco-lights { display: block; }
+
     .controls {
       position: absolute;
       right: clamp(18px, 3vw, 42px);
@@ -321,6 +377,16 @@
       0%, 100% { transform: scale(.4) rotate(0deg); opacity: .25; }
       50% { transform: scale(1.1) rotate(90deg); opacity: 1; }
     }
+    @keyframes discoDrop {
+      from { transform: translateY(-140px) rotate(-25deg); opacity: 0; }
+      to { transform: translateY(0) rotate(0); opacity: 1; }
+    }
+    @keyframes discoSpin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes lightSweep {
+      to { filter: hue-rotate(360deg); }
+    }
 
     @media (max-width: 600px) {
       .title { top: 38px; }
@@ -329,6 +395,7 @@
       .controls { left: 50%; right: auto; bottom: 18px; transform: translateX(-50%); }
       .spark.one { left: 8%; }
       .spark.two { right: 8%; }
+      .disco-ball { right: 9%; top: 23%; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -344,6 +411,8 @@
     <div class="spark one"></div>
     <div class="spark two"></div>
     <div class="spark three"></div>
+    <div class="disco-lights" aria-hidden="true"></div>
+    <div class="disco-ball" aria-hidden="true"></div>
 
     <div class="shadow"></div>
     <div class="banana-wrap" aria-label="A dancing banana">
@@ -364,12 +433,27 @@
     </div>
 
     <div class="controls">
+      <button id="disco" type="button" aria-pressed="false">Disco 10s</button>
       <button id="toggle" type="button">Pause</button>
     </div>
   </main>
 
   <script>
+    const stage = document.querySelector(".stage");
+    const disco = document.querySelector("#disco");
     const toggle = document.querySelector("#toggle");
+    let discoTimer;
+
+    disco.addEventListener("click", () => {
+      window.clearTimeout(discoTimer);
+      stage.classList.add("disco-active");
+      disco.setAttribute("aria-pressed", "true");
+      discoTimer = window.setTimeout(() => {
+        stage.classList.remove("disco-active");
+        disco.setAttribute("aria-pressed", "false");
+      }, 10_000);
+    });
+
     toggle.addEventListener("click", () => {
       document.body.classList.toggle("paused");
       toggle.textContent = document.body.classList.contains("paused") ? "Dance" : "Pause";
